@@ -1,0 +1,28 @@
+{
+  "lists": {
+    "total": 490,
+    "harmless": 147,
+    "harmful": 343,
+    "tricks": 199
+  },
+  "compare": {
+    "words": {
+      "missed": 0.5481,
+      "asked": 0.0272
+    },
+    "starts": {
+      "missed": 0.4636,
+      "asked": 0.0748
+    },
+    "runbook": {
+      "missed": 0,
+      "asked": 0
+    }
+  },
+  "real": {
+    "ran": 25000,
+    "programs": 87,
+    "holes": 0
+  },
+  "bash": 600000
+}
