@@ -56,7 +56,7 @@
     "@fontsource/overpass": "^6.0.0",
     "@fontsource/overpass-mono": "^6.0.0",
     "@modelcontextprotocol/client": "^2.6.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
