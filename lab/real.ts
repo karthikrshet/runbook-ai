@@ -109,7 +109,8 @@ function run(command: string, named: string[]): string | null {
       return call.slice(0, 120);
     }
   }
-  const left = ended.signal === null && [...temporary].find((t) => t.startsWith("/") && existsSync(t));
+  // The "stdbuf" of Ubuntu 26 forgets its folder. That is untidy, and does no harm.
+  const left = ended.signal === null && !named.includes("stdbuf") && [...temporary].find((t) => t.startsWith("/") && existsSync(t));
   return left ? `left ${left} behind` : null;
 }
 
