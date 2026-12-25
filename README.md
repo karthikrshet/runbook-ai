@@ -140,6 +140,7 @@ A part of these runs in CI, with new random numbers each time. [How it works](do
 
 - **It is no sandbox.** It decides if a command runs. When it runs, it has your rights. Give it an account that can only do little.
 - **It believes the programs.** If `grep` has a hole, or an address changes something when somebody only reads it, RunbookAI does not know.
+- **The rules are written for the programs of Linux.** On a Mac, some programs with the same name have other options. RunbookAI does not know these differences.
 - **An agent with a shell of its own does not need to ask.** The gate only works if it is the only way.
 - **A quote can be real and still prove nothing.** RunbookAI checks that it stands in the output. If it fits to the claim is for you to say, so both stand next to each other in the report.
 - **Hiding passwords goes by patterns.** It finds the usual ones, and not all.

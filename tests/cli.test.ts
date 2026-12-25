@@ -121,7 +121,7 @@ describe.runIf(unix)("runbook run", () => {
   });
 
   it("asks for a word instead of a letter if there is no way back", async () => {
-    const book = BOOK.replace(/```sh undo[\s\S]*?```\n/, "No way back: the old text is gone.\n").replace("sed -i.old", "sed -i");
+    const book = BOOK.replace(/```sh undo[\s\S]*?```\n/, "No way back: the old text is gone.\n").replace(/^sed -i.*$/m, "echo ok since 14:02 > status");
     for (const [answer, now] of [["y", "slow"], ["agree", "ok"]] as const) {
       const t = terminal(["", "y", "1", "slow", answer]);
       writeFileSync(path.join(t.w.folder, "status"), "slow since 14:02\n");
