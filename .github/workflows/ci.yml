@@ -1,0 +1,96 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "23 3 * * 2" # new random numbers once a week, also if nobody changes anything
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ["22.12", "24"]
+        include:
+          - { os: macos-latest, node: "24" }
+          - { os: windows-latest, node: "24" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  quality:
+    name: Types, style, coverage and the measured numbers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --coverage
+      - name: The table in the README is still true
+        run: npm run lab -- --check
+      - name: Our own runbooks are fine
+        run: npm run runbook -- check runbooks/*.md
+      - run: npm audit --audit-level=low
+
+  real:
+    name: Harmless commands, really run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Install programs to try
+        run: sudo apt-get update -q && sudo apt-get install -yq strace ripgrep fd-find tree gawk sysstat lsof nginx-light zsh && sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+      - name: Watch every system call of 2,000 new ones
+        run: npx tsx lab/real.ts 2000
+      - name: Try everything that GTFOBins has
+        run: git clone -q --depth 1 https://github.com/GTFOBins/GTFOBins.github.io.git "$RUNNER_TEMP/gtfobins" && npx tsx lab/gtfobins.ts "$RUNNER_TEMP/gtfobins"
+      - name: Compare with bash and zsh, for 50,000 new texts each
+        run: npx vitest run tests/parse.test.ts
+        env: { RUNS: "50000" }
+
+  package:
+    name: Install it like a user, and click through the page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Pack, install and use it
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          npm i -g "$RUNNER_TEMP"/runbook-ai-*.tgz --no-audit --no-fund
+          cd "$RUNNER_TEMP"
+          runbook --version
+          runbook judge 'kubectl get pods -n shop'
+          code=0; runbook judge 'ls; r""m -rf /data' || code=$?; test "$code" = 10
+          code=0; runbook judge 'rm -rf /' || code=$?; test "$code" = 20
+          echo y | runbook demo
+          echo q | runbook run disk-full
+          echo '{"tool_name":"Bash","tool_input":{"command":"ls -la"},"cwd":"/tmp"}' | runbook hook | grep -q '"allow"'
+      - run: npm run site
+      - run: node scripts/click.mjs
