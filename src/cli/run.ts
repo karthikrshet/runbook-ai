@@ -57,6 +57,14 @@ export interface World extends Terminal {
 }
 
 class Wrong extends Error {}
+/** Something that the person has to change. They need the sentence, and not where it was thrown. */
+function orWrong<T>(make: () => T): T {
+  try {
+    return make();
+  } catch (error) {
+    throw new Wrong((error as Error).message);
+  }
+}
 
 export async function run(args: string[], w: World): Promise<number> {
   const [what, ...rest] = args;
@@ -188,7 +196,7 @@ async function start(what: "run" | "serve", rest: string[], w: World): Promise<n
   const seconds = Number(values.seconds ?? 60);
   if (!(seconds >= 1 && seconds <= 3600)) throw new Wrong("--seconds has to be a number from 1 to 3600.");
   const hosts = [...hostsOf(book, known), ...(values.host ?? [])];
-  const runner = local({ values: known, folder: w.folder, seconds, env: w.env as NodeJS.ProcessEnv });
+  const runner = orWrong(() => local({ values: known, folder: w.folder, seconds, env: w.env as NodeJS.ProcessEnv }));
   const secrets = Object.entries(w.env).filter(([name, value]) => value && value.length >= 8 && /(SECRET|TOKEN|PASSW|API_?KEY|PRIVATE_KEY|CREDENTIAL)/i.test(name)).map(([, value]) => value!);
   return finish(book, w, values.out ?? ".runbook", { run: runner, around: { ...around, hosts }, secrets, settings: { own: !values["only-runbook"] } }, async (session) => {
     if (what === "serve") {
@@ -204,12 +212,7 @@ async function start(what: "run" | "serve", rest: string[], w: World): Promise<n
       return last;
     }
     if (!values.model) return guide(session, w);
-    let model;
-    try {
-      model = choose(values.model, values.at, w.env);
-    } catch (error) {
-      throw new Wrong((error as Error).message);
-    }
+    const model = orWrong(() => choose(values.model!, values.at, w.env));
     return work(session, model, (text) => w.say(`\n${w.paint(safe(text), "cyan")}`));
   });
 }

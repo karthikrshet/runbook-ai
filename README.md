@@ -40,7 +40,7 @@ Old evidence does not count: after a change, or after ten minutes, the model has
 
 ## Start
 
-You need Node 22 or newer, and bash.
+You need Node 22 or newer, and bash. On Windows, that means WSL.
 
 ```bash
 npx github:karthikrshet/runbook-ai demo    # a made-up shop that is broken. Nothing real is touched

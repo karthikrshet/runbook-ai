@@ -68,8 +68,8 @@ describe("our own runbooks", () => {
     const t = terminal(["q", ""]);
     expect(await t.go("run")).toBe(2);
     expect(t.text()).toContain("  disk-full\n");
-    expect(await t.go("run", "disk-full")).toBe(0);
-    expect(t.text()).toContain("Which disk, and is it space or files?");
+    expect(await t.go("run", "disk-full")).toBe(unix ? 0 : 2);
+    expect(t.text()).toContain(unix ? "Which disk, and is it space or files?" : "inside of WSL");
     writeFileSync(path.join(t.w.folder, "disk-full.md"), BOOK.replace("cat status", "rm status"));
     expect(await t.go("run", "disk-full.md")).toBe(2);
     expect(await t.go("run", "missing.md")).toBe(2);
