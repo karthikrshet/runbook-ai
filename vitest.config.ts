@@ -1,12 +1,5 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: {
-    include: [
-      'packages/*/tests/**/*.test.ts',
-      'apps/*/tests/**/*.test.ts',
-      'demo-service/tests/**/*.test.ts',
-    ],
-    environment: 'node',
-  },
+  test: { include: ["tests/**/*.test.ts"], testTimeout: 30_000, coverage: { include: ["src/**"], exclude: ["src/cli/main.ts"], thresholds: { lines: 90 } } },
 });

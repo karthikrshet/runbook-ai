@@ -1,37 +1,71 @@
 {
   "name": "runbook-ai",
-  "private": true,
-  "type": "module",
-  "description": "Evidence-gated autonomous operations on TrueForge.",
+  "version": "1.0.0",
+  "description": "Lets an AI agent work through your runbook. It may look at everything, changes nothing without you, and cannot lie about what it checked.",
   "license": "MIT",
+  "type": "module",
+  "repository": "github:karthikrshet/runbook-ai",
+  "homepage": "https://karthikrshet.github.io/runbook-ai/",
+  "keywords": [
+    "runbook",
+    "sre",
+    "ai-agent",
+    "mcp",
+    "shell",
+    "guardrails",
+    "incident-response",
+    "claude-code"
+  ],
   "engines": {
-    "node": ">=22.14.0"
+    "node": ">=22.12"
   },
-  "workspaces": [
-    "packages/*",
-    "apps/*"
+  "bin": {
+    "runbook": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./judge": {
+      "types": "./dist/types/judge/judge.d.ts",
+      "default": "./dist/judge.js"
+    }
+  },
+  "files": [
+    "dist",
+    "runbooks"
   ],
   "scripts": {
-    "dev": "npm run dev -w @runbook-ai/dashboard",
-    "dev:fixture": "npm run dev:fixture -w @runbook-ai/dashboard",
-    "build": "npm run build -w @runbook-ai/dashboard && node -e \"const fs = require('fs'); fs.cpSync('apps/dashboard/dist/client', 'dist', {recursive: true});\"",
-    "start": "npm run start -w @runbook-ai/dashboard",
-    "start:live": "npm run start:live -w @runbook-ai/dashboard",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "runbook": "tsx src/cli/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run"
+    "lab": "tsx lab/run.ts",
+    "site": "node scripts/build.mjs site"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.19.0",
-    "eslint": "^10.11.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.12.0",
-    "prettier": "^3.9.9",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.70.1",
-    "vitest": "^5.0.2"
+    "@fontsource/overpass": "^6.0.0",
+    "@fontsource/overpass-mono": "^6.0.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
+    "playwright-core": "^1.66.1",
+    "preact": "^11.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   }
 }
