@@ -62,9 +62,8 @@ const App = () => (
       <section class="use" id="use">
         <h2>Use it</h2>
         <div class="ways">
-          <div><h3>In your terminal</h3><p>Node 22 or newer. Without a model, you decide what comes next.</p><Block>{`npm i -g github:karthikrshet/runbook-ai
-runbook demo
-runbook run disk-full.md`}</Block></div>
+          <div><h3>In your terminal</h3><p>Node 22 or newer. Without a model, you decide what comes next.</p><Block>{`npx github:karthikrshet/runbook-ai demo
+npx github:karthikrshet/runbook-ai run disk-full`}</Block></div>
           <div><h3>With a model</h3><p>Anthropic, OpenAI, or one on your own computer.</p><Block>{`runbook run checkout-errors.md \\
   --model anthropic/NAME
 

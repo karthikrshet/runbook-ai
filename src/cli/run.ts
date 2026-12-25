@@ -1,5 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { compile, hostsOf, usual, type Runbook } from "../book/book";
 import { ACTORS } from "../demo/actors";
@@ -25,7 +26,7 @@ changes nothing without you, and cannot lie about what it checked.
   runbook demo                        a made-up shop that is broken. Nothing real is touched
   runbook judge "COMMAND"             says what a command does, and does not run it
   runbook check FILE.md …             checks runbooks, also in CI
-  runbook run FILE.md                 walks through a runbook with you
+  runbook run FILE.md                 walks through a runbook with you. "runbook run" lists ours
   runbook run FILE.md --model NAME    a model does the work, and you decide about changes
   runbook serve FILE.md               the same for your own agent, over MCP
   runbook log FILE.jsonl              checks that nobody changed a log, and shows the report
@@ -129,6 +130,19 @@ function open(file: string | undefined, w: World): string {
   return readFileSync(full, "utf8");
 }
 
+/** The runbooks that come with RunbookAI. The program is in dist, or in src/cli. */
+const OWN = ["../runbooks", "../../runbooks"].map((p) => fileURLToPath(new URL(p, import.meta.url))).find((p) => existsSync(p));
+
+/** A file of the person, or one of ours by its name: "disk-full" or "disk-full.md". */
+function openBook(file: string | undefined, w: World): string {
+  const own = OWN ? readdirSync(OWN).filter((f) => f.endsWith(".md")) : [];
+  if (!file) throw new Wrong(`Which runbook? A file of yours, or one of these:\n${own.map((f) => `  ${f.slice(0, -3)}`).join("\n")}`);
+  const name = own.find((f) => f === file || f === `${file}.md`);
+  return name && !existsSync(path.resolve(w.folder, file)) ? readFileSync(path.join(OWN!, name), "utf8") : open(file, w);
+}
+
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+
 function checkBooks(files: string[], w: World): number {
   if (!files.length) throw new Wrong("Which files? For example: runbook check runbooks/*.md");
   let wrong = 0;
@@ -141,7 +155,7 @@ function checkBooks(files: string[], w: World): number {
     }
     const checks = book.steps.reduce((n, s) => n + s.checks.length, 0);
     const fixes = book.steps.filter((s) => s.fix).length;
-    if (!troubles.some((t) => t.level === "wrong")) w.say(`${file}  ${w.paint("fine", "green")}  ${book.steps.length} steps, ${checks} checks, ${fixes} ${fixes === 1 ? "fix" : "fixes"} with a proof`);
+    if (!troubles.some((t) => t.level === "wrong")) w.say(`${file}  ${w.paint("fine", "green")}  ${count(book.steps.length, "step")}, ${count(checks, "check")}, ${fixes === 1 ? "1 fix" : `${fixes} fixes`} with a proof`);
   }
   return wrong ? 1 : 0;
 }
@@ -152,7 +166,7 @@ async function start(what: "run" | "serve", rest: string[], w: World): Promise<n
     allowPositionals: true,
     options: { set: { type: "string", multiple: true }, model: { type: "string" }, at: { type: "string" }, host: { type: "string", multiple: true }, "only-runbook": { type: "boolean" }, seconds: { type: "string" }, out: { type: "string" }, port: { type: "string" } },
   });
-  const source = open(positionals[0], w);
+  const source = openBook(positionals[0], w);
   const given: Record<string, string> = {};
   for (const s of values.set ?? []) {
     const [, name, value] = /^([A-Za-z_]\w*)=(.*)$/s.exec(s) ?? [];

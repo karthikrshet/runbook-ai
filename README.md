@@ -43,25 +43,31 @@ Old evidence does not count: after a change, or after ten minutes, the model has
 You need Node 22 or newer, and bash.
 
 ```bash
-npm i -g github:karthikrshet/runbook-ai
+npx github:karthikrshet/runbook-ai demo    # a made-up shop that is broken. Nothing real is touched
+```
 
-runbook demo                               # a made-up shop that is broken. Nothing real is touched
+If you like it, install it:
+
+```bash
+npm i -g https://github.com/karthikrshet/runbook-ai/releases/latest/download/runbook-ai.tgz
+
 runbook judge 'find . -name "*.log" -delete'
-runbook run runbooks/disk-full.md          # walks through with you, without any model
+runbook run disk-full                      # walks through one of our runbooks with you, without any model
+runbook run my-runbook.md                  # or one of yours
 ```
 
 With a model:
 
 ```bash
 export ANTHROPIC_API_KEY=…                 # or OPENAI_API_KEY
-runbook run checkout-errors.md --model anthropic/NAME --set SHOP_URL=https://shop.example.com
-runbook run checkout-errors.md --model NAME --at http://localhost:11434/v1   # Ollama and others
+runbook run my-runbook.md --model anthropic/NAME
+runbook run my-runbook.md --model NAME --at http://localhost:11434/v1   # Ollama and others
 ```
 
 With your own agent, over MCP. The agent gets the three doors. Your terminal keeps the logins, and asks you:
 
 ```bash
-runbook serve checkout-errors.md
+runbook serve my-runbook.md
 ```
 
 ### In Claude Code

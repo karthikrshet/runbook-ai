@@ -90,6 +90,7 @@ jobs:
           code=0; runbook judge 'ls; r""m -rf /data' || code=$?; test "$code" = 10
           code=0; runbook judge 'rm -rf /' || code=$?; test "$code" = 20
           echo y | runbook demo
+          echo q | runbook run disk-full
           echo '{"tool_name":"Bash","tool_input":{"command":"ls -la"},"cwd":"/tmp"}' | runbook hook | grep -q '"allow"'
       - run: npm run site
       - run: node scripts/click.mjs

@@ -54,12 +54,30 @@ describe("runbook check", () => {
     writeFileSync(path.join(t.w.folder, "good.md"), BOOK);
     writeFileSync(path.join(t.w.folder, "bad.md"), BOOK.replace("cat status", "rm status"));
     expect(await t.go("check", "good.md")).toBe(0);
-    expect(t.text()).toContain("good.md  fine  2 steps, 1 checks, 1 fix with a proof");
+    expect(t.text()).toContain("good.md  fine  2 steps, 1 check, 1 fix with a proof");
     t.w.env.GITHUB_ACTIONS = "true";
     expect(await t.go("check", "good.md", "bad.md")).toBe(1);
     expect(t.text()).toContain("bad.md:4  wrong");
     expect(t.text()).toContain("::error file=bad.md,line=4::This check changes something");
     expect(await t.go("check", "missing.md")).toBe(2);
+  });
+});
+
+describe("our own runbooks", () => {
+  it("can be started by their name, but a file of the person comes first", async () => {
+    const t = terminal(["q", ""]);
+    expect(await t.go("run")).toBe(2);
+    expect(t.text()).toContain("  disk-full\n");
+    expect(await t.go("run", "disk-full")).toBe(0);
+    expect(t.text()).toContain("Which disk, and is it space or files?");
+    writeFileSync(path.join(t.w.folder, "disk-full.md"), BOOK.replace("cat status", "rm status"));
+    expect(await t.go("run", "disk-full.md")).toBe(2);
+    expect(await t.go("run", "missing.md")).toBe(2);
+  });
+  it("explains itself after every command", async () => {
+    const t = terminal();
+    expect(await t.go("demo", "--help")).toBe(0);
+    expect(t.text()).toContain("runbook serve FILE.md");
   });
 });
 
@@ -92,7 +110,7 @@ describe.runIf(unix)("runbook run", () => {
   });
 
   it.each([
-    [["run"], "Which file?"], [["run", "no.md"], "does not exist"], [["run", "b.md", "--set", "X"], "--set NAME=VALUE"], [["run", "b.md", "--set", "X=1"], "does not need X"], [["run", "b.md", "--model", "x"], "anthropic/NAME"], [["run", "b.md", "--seconds", "0"], "--seconds"], [["run", "bad.md"], "cannot run yet"], [["run", "needs.md"], "needs URL"], [["fly"], 'does not know "fly"'], [["judge"], "in quotes"], [["check"], "Which files?"], [["run", "b.md", "--nope"], "--nope"],
+    [["run"], "Which runbook?"], [["run", "no.md"], "does not exist"], [["run", "b.md", "--set", "X"], "--set NAME=VALUE"], [["run", "b.md", "--set", "X=1"], "does not need X"], [["run", "b.md", "--model", "x"], "anthropic/NAME"], [["run", "b.md", "--seconds", "0"], "--seconds"], [["run", "bad.md"], "cannot run yet"], [["run", "needs.md"], "needs URL"], [["fly"], 'does not know "fly"'], [["judge"], "in quotes"], [["check"], "Which files?"], [["run", "b.md", "--nope"], "--nope"],
   ])("%j says what is missing", async (args, says) => {
     const t = terminal();
     writeFileSync(path.join(t.w.folder, "b.md"), BOOK);
