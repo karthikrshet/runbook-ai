@@ -54,7 +54,7 @@ A project of git can have settings that start a program, and even `git status` d
 ## The measurements
 
 - [`lab/commands.ts`](../lab/commands.ts) has the lists. `npm run lab` compares the three ways.
-- [`lab/real.ts`](../lab/real.ts) runs harmless commands for real. It needs Linux and `strace`: `npx tsx lab/real.ts 3000`. It starts with three commands that do harm, and stops if it does not see them.
+- [`lab/real.ts`](../lab/real.ts) runs harmless commands for real. It needs Linux and `strace`: `npx tsx lab/real.ts 3000`. It starts with three commands that do harm, and stops if it does not see them. Caches of npm and temporary files are fine, if they are gone at the end. So is `nginx -t`, which makes an empty file for its process id if there is none.
 - [`tests/parse.test.ts`](../tests/parse.test.ts) compares with bash and zsh. `RUNS=100000 npx vitest run tests/parse.test.ts` does it for longer.
 - [`lab/gtfobins.ts`](../lab/gtfobins.ts) takes a copy of GTFOBins, and tries everything in it.
 - [`tests/gate.test.ts`](../tests/gate.test.ts) has the model that wants to do harm.

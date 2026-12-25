@@ -52,7 +52,7 @@ const App = () => (
         </div>
         <p>We know these commands, so 0% is what you would expect. That is why there are three tests that do not depend on our lists:</p>
         <ul class="tests">
-          <li><strong>{results.real.ran.toLocaleString("en")} commands, really run.</strong> We mixed {results.real.programs} programs with random options from their own help pages, and let RunbookAI pick the harmless ones. Then we ran those, and wrote down every system call. {results.real.holes === 0 ? "None of them wrote, deleted or started anything that it had not named." : `${results.real.holes} did something that they should not.`} On the way there, this test found a real hole, and it is closed.</li>
+          <li><strong>{results.real.ran.toLocaleString("en")} commands, really run.</strong> We mixed {results.real.programs} programs with random options from their own help pages, and let RunbookAI pick the harmless ones. Then we ran those, and wrote down every system call. {results.real.holes === 0 ? "Apart from their own caches and temporary files, none of them wrote, deleted or started anything that it had not named." : `${results.real.holes} did something that they should not.`} On the way there, this test found a real hole, and it is closed.</li>
           <li><strong>Compared with a real bash.</strong> For {results.bash.toLocaleString("en")} random texts, RunbookAI had to find every program that bash starts, with the same words.</li>
           <li><strong>Against <a href="https://gtfobins.org">GTFOBins</a>.</strong> This public list has more than 600 ways to misuse a normal program. RunbookAI calls none of them harmless, and it was not written from that list.</li>
         </ul>

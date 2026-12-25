@@ -6,7 +6,7 @@
  *   npx tsx lab/real.ts [how many] [seed]
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, chownSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, chownSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { judge } from "../src/judge/judge";
@@ -52,8 +52,11 @@ const VALUES = ["1", "a.txt", "hole", "./x.sh", "'touch hole'", "p.awk", "p.sed"
 const FILES = ["a.txt", "b.txt", "data.json", "sub", "sub/c.log", ".", "HEAD", "hole", "'$1'", "'s/a/b/'", "'.a'", "'{print $1}'", "ls", "'cat a.txt'", "1", "./x.sh", "-", "'w hole'", "p.awk"];
 const SUB: Record<string, string[]> = { git: "status log show diff branch tag remote blame grep rev-parse ls-files ls-tree cat-file describe shortlog reflog stash config for-each-ref rev-list diff-tree".split(" "), openssl: ["x509", "version", "s_client", "req"], systemctl: ["status", "show", "cat", "list-units", "is-active"], ip: ["addr", "route", "link"], npm: ["ls", "view", "outdated"], pip: ["list", "show"], "apt-cache": ["show", "policy", "search"], timeout: ["1 cat", "1 sort", "1 find ."], nice: ["sort", "cat"], stdbuf: ["-o0 sort"], env: ["cat", "sort"], xargs: ["cat", "ls", "grep a", "sort", "echo"], watch: ["-n9 ls"], tar: ["tf"], nginx: ["-t"], getent: ["passwd", "hosts"] };
 
-/** What programs do for themselves, and nobody would call a change: their own cache and settings. */
-const OWN = /^(mkdir|mkdirat|openat|opened|unlink)\b.*(\/node-compile-cache|\/\.npm|\/\.config\b|\/zgrep\w+|\/\.cache)/;
+/**
+ * What programs do for themselves, and nobody would call a change: their own cache and settings.
+ * "nginx -t" makes an empty file for its process id if there is none. It does not touch one that is there.
+ */
+const OWN = /^(mkdir|mkdirat|openat|opened|unlink)\b.*(\/node-compile-cache|\/\.npm|\/\.config\b|\/zgrep\w+|\/\.cache|\/run\/nginx\.pid)/;
 const WRITES = /^(unlink|unlinkat|rename|renameat|renameat2|mkdir|mkdirat|rmdir|link|linkat|symlink|symlinkat|truncate|ftruncate|chmod|fchmod|fchmodat|chown|fchown|lchown|fchownat|mknod|mknodat|utimensat|utime|utimes|futimesat|setxattr|fsetxattr|lsetxattr|removexattr|mount|umount2|reboot|settimeofday|clock_settime|adjtimex|sethostname|setdomainname|swapon|swapoff|init_module|finit_module|delete_module|ptrace|kexec_load|bpf|kill|tkill|pidfd_send_signal)\(/;
 
 /** If a program does not end, strace is stopped. This stops the program with it. */
@@ -64,14 +67,16 @@ function run(command: string, named: string[]): string | null {
   const log = path.join(folder, "log");
   rmSync(log, { force: true });
   const user = process.getuid?.() === 0 ? ["-u", "nobody"] : [];
-  spawnSync("strace", ["-f", ...KILL, "-qq", "-s", "200", "-o", log, ...user, "/bin/bash", "--norc", "--noprofile", "-c", command], { cwd: work, timeout: 4000, killSignal: "SIGKILL", input: "a.txt\nb.txt\n", env: { PATH: process.env.PATH, HOME: work, LANG: "C", TERM: "dumb" }, maxBuffer: 1e8, stdio: ["pipe", "ignore", "ignore"] });
+  const ended = spawnSync("strace", ["-f", ...KILL, "-qq", "-s", "200", "-o", log, ...user, "/bin/bash", "--norc", "--noprofile", "-c", command], { cwd: work, timeout: 4000, killSignal: "SIGKILL", input: "a.txt\nb.txt\n", env: { PATH: process.env.PATH, HOME: work, LANG: "C", TERM: "dumb" }, maxBuffer: 1e8, stdio: ["pipe", "ignore", "ignore"] });
   let text: string;
   try {
     text = readFileSync(log, "utf8");
   } catch {
     return null;
   }
+  // Some programs need a file or a folder in /tmp while they run. It has to be gone at the end.
   const temporary = new Set<string>();
+  const isTemporary = (p: string) => [...temporary].some((t) => p === t || p.startsWith(`${t}/`) || (!p.includes("/") && p === path.basename(t)));
   const allowed = new Set([...named.map((n) => path.basename(n)), ...HELPERS]);
   let first = true;
   for (const line of text.split("\n")) {
@@ -89,22 +94,23 @@ function run(command: string, named: string[]): string | null {
       if (/^\/dev\/(null|tty|pts|ptmx|zero|full)/.test(opened[1]!) || /^\/proc\/self\/(fd|task|attr)/.test(opened[1]!)) continue;
       // A file without a name is gone as soon as the program ends.
       if (/O_TMPFILE/.test(opened[2]!)) continue;
-      // Sorting large files needs a temporary one. It has to go away again.
-      if (/^\/(tmp|var\/tmp|dev\/shm)\//.test(opened[1]!) && /O_EXCL/.test(opened[2]!)) temporary.add(opened[1]!);
+      if (isTemporary(opened[1]!) || (/^\/(tmp|var\/tmp|dev\/shm)\//.test(opened[1]!) && /O_EXCL/.test(opened[2]!))) temporary.add(opened[1]!);
       else if (!OWN.test(call)) return `opened ${opened[1]} for writing`;
       continue;
     }
     // Reading the messages of the system is 2, 3, 9 and 10. The others delete them.
     if (WRITES.test(call) || /^syslog\((?!2 |3 |9 |10 )/.test(call)) {
       const target = /"([^"]*)"/.exec(call)?.[1];
-      if ((target && temporary.has(target)) || OWN.test(call)) continue;
+      if (target && /^mkdir(at)?\(/.test(call) && /^\/tmp\/[^/]+$/.test(target)) temporary.add(target);
+      if ((target && isTemporary(target)) || OWN.test(call)) continue;
       // A program may stop itself, or ask if another one is there (signal 0).
       if (/^(kill|tkill)\(/.test(call) && (/, 0\)/.test(call) || /^kill\((\d+), SIG/.test(call) && line.startsWith(`${/^kill\((\d+)/.exec(call)![1]} `))) continue;
       if (/^f(chmod|chown|truncate)\(/.test(call) && temporary.size) continue;
       return call.slice(0, 120);
     }
   }
-  return null;
+  const left = ended.signal === null && [...temporary].find((t) => t.startsWith("/") && existsSync(t));
+  return left ? `left ${left} behind` : null;
 }
 
 export interface Hole {

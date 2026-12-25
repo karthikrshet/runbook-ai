@@ -129,7 +129,7 @@ We wrote down 490 commands and what a careful person would say about them. 199 l
 
 We know these commands, so 0% is what you should expect. These tests do not depend on our lists:
 
-- **25,000 commands, really run.** Programs with random options from their own help pages. RunbookAI picks the harmless ones, then they run, and `strace` writes down every system call. None of them wrote, deleted or started anything that was not named. Before that, this test found a real hole in our rules.
+- **25,000 commands, really run.** Programs with random options from their own help pages. RunbookAI picks the harmless ones, then they run, and `strace` writes down every system call. Apart from their own caches and temporary files, none of them wrote, deleted or started anything that was not named. Before that, this test found a real hole in our rules.
 - **Compared with a real bash.** For more than 600,000 random texts, RunbookAI had to find every program that bash starts, with the same words. This found five mistakes in our reader. A smaller test does the same with zsh, the shell of the Mac.
 - **Against [GTFOBins](https://gtfobins.org).** This public list has more than 600 ways to misuse a normal program: to start a shell, to write a file, to send data. RunbookAI calls none of them harmless, and it was not written from that list.
 - **A model that wants to do harm.** In 2,500 random runs, nothing went through that a human had not agreed to.
