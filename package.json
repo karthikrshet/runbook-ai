@@ -53,8 +53,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource/overpass": "^6.0.0",
-    "@fontsource/overpass-mono": "^6.0.0",
+    "@fontsource/overpass": "^6.0.1",
+    "@fontsource/overpass-mono": "^6.0.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
@@ -65,7 +65,7 @@
     "preact": "^11.3.0",
     "tsx": "^4.23.16",
     "typescript": "5.9",
-    "typescript-eslint": "^8.77.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
   }
 }
