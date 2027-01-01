@@ -334,6 +334,9 @@ class Reader {
     this.blank();
     const from = this.at;
     const fd = /^\d+(?=[<>])/.exec(this.s.slice(this.at, this.at + 4))?.[0];
+    // "<-2>" and "<1-9>" stand for file names with these numbers in zsh.
+    const numbers = /^<\d*-\d*>/.exec(this.s.slice(this.at, this.at + 60));
+    if (numbers) throw this.unclear("zsh reads this in another way than bash.", this.at, this.at + numbers[0].length);
     if (/^\{\w+\}[<>]/.test(this.s.slice(this.at, this.at + 60))) throw this.unclear("RunbookAI does not read this redirection.", this.at);
     if (fd && fd.length > 1) throw this.unclear("zsh reads this in another way than bash.", this.at, this.at + fd.length);
     if (fd) this.at += fd.length;
