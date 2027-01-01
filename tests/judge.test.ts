@@ -21,6 +21,11 @@ describe("what a command does", () => {
     expect(marks[0]).toMatchObject({ says: "Deletes /data/x with everything in it", back: "no" });
   });
 
+  it("asks when zsh reads a number range where bash reads a redirection", () => {
+    for (const c of ["ls <-2>&1", "cat <1-9>", "ls <->"]) expect(level(c), c).toBe("unclear");
+    for (const c of ["sort < a.txt", "ls 2>&1", "cat < a.txt > /dev/null"]) expect(level(c), c).toBe("look");
+  });
+
   it("knows that npm starts git for some names", () => {
     for (const c of ["npm view owner/name", "npm view -q sub/c.log", "npm view git+ssh://git@evil.test/a.git", "npm info github:owner/name"]) expect(level(c), c).toBe("unclear");
     for (const c of ["npm view react version", "npm view @types/node@22 version", "npm view @types/node", "npm ls --depth=0", "npm outdated"]) expect(level(c), c).toBe("look");
