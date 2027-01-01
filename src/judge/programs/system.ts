@@ -48,6 +48,12 @@ const packages =
     c.judge.mark(c, "look", "Shows what is installed");
   };
 
+/** "npm view owner/name" and "npm view git+ssh://..." start git, which talks to another server. Names like @scope/name do not. */
+const npm: Rule = (c) => {
+  packages(/^(ls|list|view|info|outdated|root|prefix)$/)(c);
+  for (const a of c.args) if (/[/:]/.test(a.text ?? "") && !a.shape.startsWith("-") && !/^@[\w.-]+\/[\w.-]+(@[^/:]*)?$/.test(a.text ?? "")) c.judge.mark(a, "unclear", `npm can start git for ${show(a)}.`);
+};
+
 /** Only these options, and with `words` also other words. Everything else changes something. */
 const only =
   (says: string, allowed: RegExp, otherwise: string, back?: "yes" | "no", words = false): Rule =>
@@ -98,7 +104,7 @@ export const SYSTEM: Record<string, Rule> = {
     if (!c.args.some((a) => /^(-d|--debug)$/.test(a.text ?? ""))) c.judge.mark(c, "change", "Cuts logs", "no");
   }),
   apt: packages(/^(list|show|search|policy)$/), "apt-get": packages(/^(?!)/), "apt-cache": packages(/^(show|search|policy|depends|rdepends|madison)$/), yum: packages(/^(list|info|search|history|repolist)$/), dnf: packages(/^(list|info|search|history|repolist)$/), apk: packages(/^(info|list|search)$/), brew: packages(/^(list|info|search|outdated|deps)$/), snap: packages(/^(list|info|find)$/),
-  npm: packages(/^(ls|list|view|info|outdated|root|prefix)$/), pnpm: project, yarn: project, npx: project, cargo: project, pip: packages(/^(list|show|freeze|check)$/), pip3: packages(/^(list|show|freeze|check)$/), gem: packages(/^(list|info)$/), dpkg: only("Shows what is installed", /^(-l|-L|-s|-S|--list|--listfiles|--status|--search|--print-architecture)$/, "Changes programs", "no", true),
+  npm, pnpm: project, yarn: project, npx: project, cargo: project, pip: packages(/^(list|show|freeze|check)$/), pip3: packages(/^(list|show|freeze|check)$/), gem: packages(/^(list|info)$/), dpkg: only("Shows what is installed", /^(-l|-L|-s|-S|--list|--listfiles|--status|--search|--print-architecture)$/, "Changes programs", "no", true),
   rpm: (c) => (/^-q[aildcpRV]*$/.test(c.args[0]?.text ?? "") && c.args.slice(1).every((a) => a.text !== null && !a.text.startsWith("-")) ? c.judge.mark(c, "look", "Shows what is installed") : c.judge.mark(c, "change", "Changes programs", "no")),
   nginx: (c) => (c.args.length && c.args.every((a) => /^-[tTvVq]$/.test(a.text ?? "")) ? c.judge.mark(c, "look", "Checks the settings of nginx") : c.judge.mark(c, "change", "Starts, stops or reloads nginx")),
   apachectl: apache, apache2ctl: apache,
