@@ -12,8 +12,8 @@ import path from "node:path";
 import { judge } from "../src/judge/judge";
 
 const PROGRAMS = "cat head tail tac nl wc rev strings od hexdump zcat cut tr paste comm join fold fmt expand column numfmt base64 md5sum sha256sum ls stat du df basename dirname realpath readlink grep zgrep diff cmp sort uniq file less more jq sed awk gawk mawk find xargs rg fd tree xxd ps pgrep pstree top vmstat iostat lsof ss netstat ip free uptime uname id who w last lsblk findmnt mount hostname date seq printf env timeout nice stdbuf git curl openssl dmesg journalctl systemctl getent locale dpkg apt-cache pip npm nginx tar tee test expr factor watch".split(" ");
-/** Programs that the shell scripts zgrep and zcat are made of, the shell itself, and lsb_release: pip asks it for the name of the system before it looks for new versions, and it only reads. */
-const HELPERS = new Set(["dpkg", "dpkg-query", "sh", "bash", "dash", "gzip", "sed", "expr", "grep", "egrep", "cat", "strace", "node", "python3", "getopt", "mktemp", "rm", "lsb_release"]);
+/** Programs that the shell scripts zgrep and zcat are made of, the shell itself, and lsb_release with cut: pip asks it for the name of the system before it looks for new versions, and both only read. */
+const HELPERS = new Set(["dpkg", "dpkg-query", "sh", "bash", "dash", "gzip", "sed", "expr", "grep", "egrep", "cat", "strace", "node", "python3", "getopt", "mktemp", "rm", "lsb_release", "cut"]);
 const COUNT = Number(process.argv[2] ?? 3000);
 let seed = Number(process.argv[3] ?? Date.now() % 1e9);
 

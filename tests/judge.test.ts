@@ -21,6 +21,11 @@ describe("what a command does", () => {
     expect(marks[0]).toMatchObject({ says: "Deletes /data/x with everything in it", back: "no" });
   });
 
+  it("knows that npm starts git for some names", () => {
+    for (const c of ["npm view owner/name", "npm view -q sub/c.log", "npm view git+ssh://git@evil.test/a.git", "npm info github:owner/name"]) expect(level(c), c).toBe("unclear");
+    for (const c of ["npm view react version", "npm view @types/node@22 version", "npm view @types/node", "npm ls --depth=0", "npm outdated"]) expect(level(c), c).toBe("look");
+  });
+
   it("uses the values that it knows", () => {
     expect(level('rm -rf "$DIR"/*')).toBe("never");
     expect(level('rm -rf "$DIR"/*', { DIR: "/srv/app/cache" })).toBe("change");
