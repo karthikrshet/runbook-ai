@@ -77,7 +77,8 @@ function run(command: string, named: string[]): string | null {
   // Some programs need a file or a folder in /tmp while they run. It has to be gone at the end.
   const temporary = new Set<string>();
   const isTemporary = (p: string) => [...temporary].some((t) => p === t || p.startsWith(`${t}/`) || (!p.includes("/") && p === path.basename(t)));
-  const allowed = new Set([...named.map((n) => path.basename(n)), ...HELPERS]);
+  // "fd -l" asks ls for the sizes and dates.
+  const allowed = new Set([...named.map((n) => path.basename(n)), ...HELPERS, ...(named.includes("fd") ? ["ls"] : [])]);
   let first = true;
   for (const line of text.split("\n")) {
     const call = line.replace(/^\d+\s+/, "");
