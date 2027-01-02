@@ -75,10 +75,11 @@ describe("reading a command like bash", () => {
     [`aa <<'E'\n$(cc)\nE`, [["aa"]]],
     [`aa # bb\ncc`, [["aa"], ["cc"]]],
     [`aa \\\n bb`, [["aa", "bb"]]],
+    [`aa --b=~/x a-b=~ bb='~'`, [["aa", "--b=~/x", "a-b=~", "bb=~"]]],
     [`aa -o jsonpath={.items[0].name} {}`, [["aa", "-o", "jsonpath={.items\x01[0]\x02.name}", "{}"]]],
   ])("%s", (text, expected) => expect(calls(parse(text))).toEqual(expected));
 
-  it.each(["f() { aa; }", "a=(1 2)", "case x in x) aa;; esac", "[[ a ]]", "((1))", "echo $((x))", "aa {a,b}", "aa ${!X}", "aa ${X@P}", "aa 'x", 'aa "x', "aa $(bb", "aa |", "aa &&", "aa;;", "aa )", "if aa; then", "aa <<E\nx", "aa\u200b", "aa\u00a0b", "function f { aa; }", "aa $\"x\"", "aa ${X:-'}'}", "{fd}< x", 'aa "$X[2,-1]"', 'aa "$X:t"', "aa $=X", "aa $~X", 'aa "$#X"', "aa $1:h"])("does not guess: %s", (text) => {
+  it.each(["f() { aa; }", "a=(1 2)", "case x in x) aa;; esac", "[[ a ]]", "((1))", "echo $((x))", "aa {a,b}", "aa ${!X}", "aa ${X@P}", "aa 'x", 'aa "x', "aa $(bb", "aa |", "aa &&", "aa;;", "aa )", "if aa; then", "aa <<E\nx", "aa\u200b", "aa\u00a0b", "function f { aa; }", "aa $\"x\"", "aa ${X:-'}'}", "{fd}< x", 'aa "$X[2,-1]"', 'aa "$X:t"', "aa $=X", "aa $~X", 'aa "$#X"', "aa $1:h", "aa bb=~", "aa bb=~/x", "aa bb=c:~/x", "aa bb+=~", "dd of=~/x"])("does not guess: %s", (text) => {
     expect(() => parse(text)).toThrow(Unclear);
   });
 

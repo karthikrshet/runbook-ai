@@ -466,6 +466,9 @@ class Reader {
         text(c);
         this.at++;
         if (assignment && c === ":" && this.s[this.at] === "~") home();
+        else if ((c === "=" || c === ":") && this.s[this.at] === "~" && /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=/.test(this.s.slice(from, this.at))) {
+          throw this.unclear("bash reads ~ as the home folder here, and zsh does not. Write the folder out.", this.at);
+        }
         // --file=~/x is not opened up by bash, but some programs do it themselves. It reads as text here.
       }
     }
