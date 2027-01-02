@@ -178,6 +178,8 @@ lab           the lists and the measurements
 npm ci && npm test
 ```
 
+New here? These issues are small and say exactly what to change: [good first issues](https://github.com/karthikrshet/runbook-ai/labels/good%20first%20issue). Larger ones are under [help wanted](https://github.com/karthikrshet/runbook-ai/labels/help%20wanted). Write a comment on the issue before you start.
+
 RunbookAI began at a hackathon in September 2026. Version 1.0 is written anew, the [changelog](CHANGELOG.md) says why.
 
 MIT license
