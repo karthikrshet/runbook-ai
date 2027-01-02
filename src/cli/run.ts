@@ -18,7 +18,7 @@ import { guide, output } from "./guide";
 import { hook } from "./hook";
 import { command, explain, safe } from "./paint";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 const HELP = `RunbookAI lets an AI agent work through your runbook. It may look at everything,
 changes nothing without you, and cannot lie about what it checked.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+Two gaps that the random tests against real programs found. Please update.
+
+- `npm view owner/name`, and other npm commands with a name like that or a Git address, start git. They were called a look. Now RunbookAI is not sure, and asks.
+- zsh reads `<-2>` and `<1-9>` as a range of numbers in file names, where bash reads a redirection. Now RunbookAI is not sure, and asks.
+
 ## 1.0.0
 
 Written anew. The first version was made in one day at a hackathon. Its idea was right: the model proposes, policy authorizes. But most of it was not there. What we found:

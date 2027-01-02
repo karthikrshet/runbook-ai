@@ -1,6 +1,6 @@
 {
   "name": "runbook-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets an AI agent work through your runbook. It may look at everything, changes nothing without you, and cannot lie about what it checked.",
   "license": "MIT",
   "type": "module",
