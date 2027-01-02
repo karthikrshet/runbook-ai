@@ -2,9 +2,10 @@
 
 ## 1.0.1
 
-Two gaps that the random tests against real programs found. Please update.
+Three gaps that the random tests against real programs found. Please update.
 
 - `npm view owner/name`, and other npm commands with a name like that or a Git address, start git. They were called a look. Now RunbookAI is not sure, and asks.
+- bash reads `~` as the home folder in `of=~/file`, also after the name of a program, and zsh does not. Now RunbookAI is not sure, and asks.
 - zsh reads `<-2>` and `<1-9>` as a range of numbers in file names, where bash reads a redirection. Now RunbookAI is not sure, and asks.
 
 ## 1.0.0
